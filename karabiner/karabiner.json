@@ -176,7 +176,7 @@
                                     "key_code": "2",
                                     "modifiers": { "mandatory": ["left_shift", "left_command", "left_control", "left_option"] }
                                 },
-                                "to": [{ "shell_command": "open -a '/Applications/Brave Browser.app'" }],
+                                "to": [{ "shell_command": "open -a '/Applications/Google Chrome.app'" }],
                                 "type": "basic"
                             },
                             {
@@ -192,7 +192,7 @@
                                     "key_code": "4",
                                     "modifiers": { "mandatory": ["left_shift", "left_command", "left_control", "left_option"] }
                                 },
-                                "to": [{ "shell_command": "open -a '/Applications/Slack.app'" }],
+                                "to": [{ "shell_command": "open -b 'com.tinyspeck.slackmacgap'" }],
                                 "type": "basic"
                             },
                             {
@@ -208,7 +208,15 @@
                                     "key_code": "6",
                                     "modifiers": { "mandatory": ["left_shift", "left_command", "left_control", "left_option"] }
                                 },
-                                "to": [{ "shell_command": "open -a '/Applications/Discord.app'" }],
+                                "to": [{ "shell_command": "open -a '/Applications/Linear.app'" }],
+                                "type": "basic"
+                            },
+                            {
+                                "from": {
+                                    "key_code": "7",
+                                    "modifiers": { "mandatory": ["left_shift", "left_command", "left_control", "left_option"] }
+                                },
+                                "to": [{ "shell_command": "open -b 'notion.id'" }],
                                 "type": "basic"
                             },
                             {
