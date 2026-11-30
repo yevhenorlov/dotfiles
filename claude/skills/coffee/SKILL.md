@@ -6,7 +6,7 @@ description: >
   one page of ranked items with a suggested action each. Triggers on "coffee", "morning brief",
   "what needs me", "what did I miss", or /coffee. Read-only: it never replies, never marks read,
   never writes.
-allowed-tools: mcp__claude_ai_Slack__slack_search_public_and_private, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_read_channel, mcp__claude_ai_Linear__get_notifications, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_issues, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__get_project, mcp__linear-server__get_notifications, mcp__linear-server__get_issue, mcp__linear-server__list_issues, mcp__linear-server__list_comments, mcp__linear-server__get_project, mcp__claude_ai_Google_Calendar__list_events, Bash(gh pr list:*), Bash(gh pr view:*), Bash(git for-each-ref:*), Bash(git log:*), Bash(date:*)
+allowed-tools: mcp__claude_ai_Slack__slack_search_public_and_private, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_read_channel, mcp__claude_ai_Slack__slack_get_reactions, mcp__claude_ai_Linear__get_notifications, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_issues, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__get_project, mcp__linear-server__get_notifications, mcp__linear-server__get_issue, mcp__linear-server__list_issues, mcp__linear-server__list_comments, mcp__linear-server__get_project, mcp__claude_ai_Google_Calendar__list_events, Bash(gh pr list:*), Bash(gh pr view:*), Bash(git for-each-ref:*), Bash(git log:*), Bash(date:*)
 ---
 
 One page, over one coffee. Ranked by who is waiting on you.
@@ -103,8 +103,8 @@ search until results cross the cutoff.
 
 **Follow-ups**, only to settle a specific item already on the page: `gh pr view <n> --json
 mergeStateStatus,statusCheckRollup` for the user's approved PRs (approved but behind main is a
-different action from ready to merge), and `gh pr list --state merged` when a review ask may
-already have landed.
+different action from ready to merge), `gh pr list --state merged` when a review ask may
+already have landed, and the reaction check under **Unanswered**.
 
 ## Seeding "your work"
 
@@ -163,10 +163,23 @@ this out with the merge order.
 ## The four checks that make the sections true
 
 **Unanswered** — their last message in a conversation postdates the user's last message in that same
-conversation. Cross-reference calls 3 and 4 by conversation label; no extra calls.
+conversation. Cross-reference calls 3 and 4 by conversation label.
+
+**A reaction is a reply.** People answer with 👍 or ✅ instead of typing, and a text-only check
+reports those conversations as unanswered. So for each Unanswered candidate, and only those,
+check the reactions on their last message: one `slack_search_public_and_private` for that message
+with `response_format=detailed` (concise results leave out the channel ID and `Message_ts`), then
+`slack_get_reactions` on it. Any reaction from `SLACK_ID` closes the reply check. That is two
+calls per candidate, usually a handful; don't switch the whole DM search to detailed to save
+them, because it makes each of its 6–9 pages several times larger. Don't use `hasmy::<emoji>:`
+searches instead: they need a named emoji, so every emoji not on the list comes back as a false
+"unanswered". Found on 2026-11-30, when a 👍 reply topped the brief as an unanswered ask.
 
 **Replied is not resolved.** "Sure thing, I'll check" closes the reply check and opens a promise.
-A last-message-wins rule alone will mark a real obligation as handled.
+A last-message-wins rule alone will mark a real obligation as handled. 👀 is the reaction version
+of the same thing: it means "seen, will look", not an answer. It closes the reply check and opens
+a promise, quoted as `👀 on "<their ask>"` and dated by that message, since reactions carry no
+timestamp. Promise completion then applies to it like any other.
 
 **Promise completion.** For every commitment in call 4 — "I'll check", "I'll get back to you",
 "I'll reach out", "happy to show on Thursday" — look for a completing action after its timestamp:
