@@ -65,6 +65,15 @@ else
   echo "Claude not installed. Skipping \`skills\` symlink..."
 fi
 
+# node version manager + a default Node (mason.nvim needs npm for most LSPs)
+brew install fnm
+fnm install --lts
+fnm default lts-latest
+eval "$(fnm env --shell bash)"
+
+# go (mason.nvim builds gopls with it)
+brew install go
+
 # npm dependencies that were not handled by mason.nvim etc.
 # to update the list, check
 # npm list -g --depth 0
@@ -72,6 +81,3 @@ npm install -g prettier tldr typescript @vue/language-server
 
 # for faster search from Telescope.nvim
 brew install ripgrep
-
-# node version manager
-brew install fnm
