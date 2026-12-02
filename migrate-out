@@ -156,6 +156,9 @@ for rel in "${picked[@]}"; do
   git -C "$repo" ls-files --others --ignored --exclude-standard --directory |
     grep -v '/$' | grep -v '\(^\|/\)\.DS_Store$' |
     while IFS= read -r name; do
+      # Symlinks too: git lists a link to a folder like a file, and those are
+      # tool-managed (installed skills and the like).
+      [[ -L "$repo/$name" ]] && continue
       printf 'ignored\t%s\t%s\n' "$rel" "$name" >>"$index"
     done || true
 
