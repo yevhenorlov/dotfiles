@@ -25,6 +25,12 @@ else
   mkdir -p "$ConfigPath/nvim"
 fi
 
+# oh-my-zsh (unattended: don't touch .zshrc, change shell, or start zsh)
+if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
+  RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+fi
+ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+
 # zsh
 ln -sfn "$DotfilesPath/zsh/.zshrc" "$HOME/.zshrc"
 ln -sfn "$DotfilesPath/zsh/.zshrc_modules" "$HOME/.zshrc_modules"
@@ -48,8 +54,15 @@ ln -sfn "$DotfilesPath/.tmux.conf" "$HOME/.tmux.conf"
 ln -sfn "$DotfilesPath/tmux-sessionizer" "/opt/homebrew/bin/tmux-sessionizer"
 ln -sfn "$DotfilesPath/tmux-cht.sh" "/opt/homebrew/bin/tmux-cht.sh"
 
-# karabiner
-ln -sfn "$DotfilesPath/karabiner/karabiner.json" "$ConfigPath/karabiner/karabiner.json"
+# karabiner — link the whole directory: Karabiner saves by replacing
+# karabiner.json, which breaks a file-level symlink
+KarabinerPath="$ConfigPath/karabiner"
+if [[ -e "$KarabinerPath" && ! -L "$KarabinerPath" ]]; then
+  KarabinerBackup="$KarabinerPath.bak.$(date +%Y%m%d%H%M%S)"
+  echo "Backing up existing $KarabinerPath to $KarabinerBackup"
+  mv "$KarabinerPath" "$KarabinerBackup"
+fi
+ln -sfn "$DotfilesPath/karabiner" "$KarabinerPath"
 
 # claude
 if command -v claude &>/dev/null; then
@@ -81,3 +94,17 @@ npm install -g prettier tldr typescript @vue/language-server
 
 # for faster search from Telescope.nvim
 brew install ripgrep
+
+# zsh: direnv oh-my-zsh plugin + syntax highlighting sourced at the end of .zshrc
+brew install direnv zsh-syntax-highlighting
+
+# tmux + fzf (tmux-sessionizer and tmux-cht.sh pick with fzf)
+brew install tmux fzf
+
+# tmux plugin manager (.tmux.conf runs it), then install the plugins it lists
+TpmPath="$HOME/.tmux/plugins/tpm"
+if [[ ! -d "$TpmPath" ]]; then
+  git clone https://github.com/tmux-plugins/tpm "$TpmPath"
+fi
+tmux start-server \; source-file "$HOME/.tmux.conf"
+"$TpmPath/bin/install_plugins"
