@@ -101,6 +101,9 @@ brew install direnv zsh-syntax-highlighting
 # tmux + fzf (tmux-sessionizer and tmux-cht.sh pick with fzf)
 brew install tmux fzf
 
+# GitHub CLI (Claude skills and global CLAUDE.md rely on it; run `gh auth login` once)
+brew install gh
+
 # tmux plugin manager (.tmux.conf runs it), then install the plugins it lists
 TpmPath="$HOME/.tmux/plugins/tpm"
 if [[ ! -d "$TpmPath" ]]; then
