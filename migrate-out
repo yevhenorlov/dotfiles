@@ -84,13 +84,34 @@ fi
 problems=0
 for rel in "${picked[@]}"; do
   repo="$ROOT/$rel"
-  dirty="$(git -C "$repo" status --porcelain)"
+
+  # Every worktree of the repo, not just the main folder: the bundle carries
+  # branches, so uncommitted changes and commits on a detached HEAD in any of
+  # them would be lost.
+  main="$(git -C "$repo" rev-parse --show-toplevel)" # same spelling as worktree list
+  while IFS= read -r wt; do
+    if [[ "$wt" == "$main" ]]; then where="$rel"; else where="$rel (worktree $wt)"; fi
+    if [[ ! -d "$wt" ]]; then
+      echo "$where is missing on disk. Run 'git -C \"$repo\" worktree prune' if it's gone for good."
+      problems=1
+      continue
+    fi
+    dirty="$(git -C "$wt" status --porcelain)"
+    if [[ -n "$dirty" ]]; then
+      echo "$where has uncommitted changes. Commit or delete them:"
+      echo "$dirty" | sed 's/^/    /'
+      problems=1
+    fi
+    if ! git -C "$wt" symbolic-ref -q HEAD >/dev/null; then
+      loose="$(git -C "$wt" rev-list --count HEAD --not --branches --remotes 2>/dev/null || echo 0)"
+      if [[ "$loose" -gt 0 ]]; then
+        echo "$where is on a detached HEAD with $loose commits on no branch. Create a branch for them."
+        problems=1
+      fi
+    fi
+  done < <(git -C "$repo" worktree list --porcelain | sed -n 's/^worktree //p')
+
   stashes="$(git -C "$repo" stash list)"
-  if [[ -n "$dirty" ]]; then
-    echo "$rel has uncommitted changes. Commit or delete them:"
-    echo "$dirty" | sed 's/^/    /'
-    problems=1
-  fi
   if [[ -n "$stashes" ]]; then
     echo "$rel has stashes. Turn the ones you want into branches ('git stash branch <name> stash@{n}'), drop the rest:"
     echo "$stashes" | sed 's/^/    /'
