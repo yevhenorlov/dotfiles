@@ -82,7 +82,13 @@ while IFS=$'\t' read -r rel file; do
   git -C "$dest" for-each-ref --format='delete %(refname)' refs/migrate-in/ | git -C "$dest" update-ref --stdin
 
   if [[ "$fresh" == 1 ]]; then
-    if [[ -z "$head" ]]; then
+    # The old checkout may be a pushed branch, which is in the clone but not
+    # in the bundle: track it from the remote.
+    if [[ -n "$head" ]] && ! git -C "$dest" rev-parse -q --verify "refs/heads/$head" >/dev/null &&
+      git -C "$dest" rev-parse -q --verify "refs/remotes/origin/$head" >/dev/null; then
+      git -C "$dest" branch -q --track "$head" "origin/$head"
+    fi
+    if [[ -z "$head" ]] || ! git -C "$dest" rev-parse -q --verify "refs/heads/$head" >/dev/null; then
       head="$(git -C "$dest" for-each-ref --count=1 --format='%(refname:short)' refs/heads/)"
     fi
     git -C "$dest" symbolic-ref HEAD "refs/heads/$head"
