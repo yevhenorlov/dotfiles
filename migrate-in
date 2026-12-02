@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+#
+# migrate-in — restore an archive made by migrate-out on the old machine.
+#
+# For each repo in the archive:
+#   * target folder is already a git repo  -> fetch the bundled branches into it
+#   * repo had a remote                    -> clone the remote, then fetch the
+#                                             bundled branches on top
+#   * repo had no remote                   -> new repo with the bundled branches
+# Then checks every branch tip against the index, and prints the gitignored
+# files that existed on the old machine, so you can recreate them (new tokens
+# for .env files; *.local.md files are asked for by the skills that need them).
+#
+# Existing branches are never overwritten: a branch that differs from the
+# bundle is reported, not forced.
+#
+# Usage:
+#   migrate-in <archive.tgz>             # restore into ~/code
+#   migrate-in <archive.tgz> <target>    # restore somewhere else, e.g. a test
+#                                        # run into "$(mktemp -d)"
+
+set -euo pipefail
+
+archive="${1:-}"
+TARGET="${2:-$HOME/code}"
+TARGET="${TARGET%/}"
+
+[[ -f "$archive" ]] || { echo "Usage: migrate-in <archive.tgz> [target]" >&2; exit 1; }
+mkdir -p "$TARGET"
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+tar xzf "$archive" -C "$work"
+index="$work/index.tsv"
+[[ -f "$index" ]] || { echo "Not a migrate-out archive: no index.tsv" >&2; exit 1; }
+
+# field <kind> <repo>: column 3 of the first matching index line
+field() { awk -F'\t' -v k="$1" -v r="$2" '$1 == k && $2 == r { print $3; exit }' "$index"; }
+
+failed=()
+
+while IFS=$'\t' read -r rel file; do
+  dest="$TARGET/$rel"
+  bundle="$work/$file"
+  url="$(field remote "$rel")"
+  head="$(field head "$rel")"
+  echo "== $rel"
+
+  fresh=0
+  if [[ -d "$dest/.git" ]]; then
+    : # existing working copy (e.g. dotfiles cloned by hand): only add what's missing
+  elif [[ -e "$dest" ]]; then
+    echo "   $dest exists and is not a git repo, skipped"
+    failed+=("$rel")
+    continue
+  else
+    fresh=1
+    if [[ -n "$url" ]]; then
+      # The bundle holds unpushed commits only; their parents come from the remote.
+      git clone -q "$url" "$dest" || { echo "   clone of $url failed"; failed+=("$rel"); continue; }
+    else
+      git init -q "$dest"
+    fi
+  fi
+
+  # Fetch into a side namespace, then move branches one by one: fetching
+  # straight into refs/heads refuses the checked-out branch even when nothing
+  # would change, and this way an existing branch is never overwritten.
+  if ! git -C "$dest" fetch -q "$bundle" 'refs/heads/*:refs/migrate-in/*'; then
+    echo "   fetch from the bundle failed"
+    failed+=("$rel")
+    continue
+  fi
+  while IFS=$'\t' read -r _ _ branch sha; do
+    have="$(git -C "$dest" rev-parse -q --verify "refs/heads/$branch" || true)"
+    if [[ -z "$have" || "$fresh" == 1 ]]; then
+      git -C "$dest" update-ref "refs/heads/$branch" "$sha"
+    elif [[ "$have" != "$sha" ]]; then
+      echo "   branch $branch already exists here with other commits, left as it is"
+    fi
+  done < <(awk -F'\t' -v r="$rel" '$1 == "branch" && $2 == r' "$index")
+  git -C "$dest" for-each-ref --format='delete %(refname)' refs/migrate-in/ | git -C "$dest" update-ref --stdin
+
+  if [[ "$fresh" == 1 ]]; then
+    if [[ -z "$head" ]]; then
+      head="$(git -C "$dest" for-each-ref --count=1 --format='%(refname:short)' refs/heads/)"
+    fi
+    git -C "$dest" symbolic-ref HEAD "refs/heads/$head"
+    git -C "$dest" reset -q --hard
+  fi
+
+  ok=1
+  while IFS=$'\t' read -r _ _ branch sha; do
+    got="$(git -C "$dest" rev-parse -q --verify "refs/heads/$branch" || true)"
+    if [[ "$got" != "$sha" ]]; then
+      echo "   branch $branch: expected ${sha:0:9}, found ${got:0:9}"
+      ok=0
+    fi
+  done < <(awk -F'\t' -v r="$rel" '$1 == "branch" && $2 == r' "$index")
+
+  if [[ "$ok" == 1 ]]; then
+    echo "   ok: $(awk -F'\t' -v r="$rel" '$1 == "branch" && $2 == r { print $3 }' "$index" | paste -sd ' ' -)"
+  else
+    failed+=("$rel")
+  fi
+done < <(awk -F'\t' '$1 == "repo" { print $2 "\t" $3 }' "$index")
+
+if awk -F'\t' '$1 == "ignored" { found = 1 } END { exit !found }' "$index"; then
+  echo
+  echo "Recreate these. They existed on the old machine and are not in git:"
+  awk -F'\t' '$1 == "ignored" { print "  [ ] " $2 "/" $3 }' "$index"
+fi
+
+echo
+if [[ ${#failed[@]} -gt 0 ]]; then
+  echo "Not restored cleanly: ${failed[*]}"
+  echo "Keep the archive in Drive until these are sorted out."
+  exit 1
+fi
+echo "Everything restored into $TARGET and verified."
+echo "Once you have checked it, delete the archive from Google Drive."

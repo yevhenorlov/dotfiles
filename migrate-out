@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+#
+# migrate-out — pack the git work that exists only on this machine, for a new laptop.
+#
+# Scans for repos under the code root, lists the ones holding commits that no
+# remote has (repos without a remote, or branches never pushed), and lets you
+# pick which to keep. Each picked repo becomes a git bundle of its unpushed
+# branches only. The bundles go into one .tgz together with an index of branch
+# tips and the NAMES of gitignored files, so migrate-in can verify the restore
+# and remind you what to recreate. File contents outside git never leave.
+#
+# Refuses to pack a repo with uncommitted changes or stashes: a bundle carries
+# commits only, and only the newest stash, so anything else would be lost.
+#
+# Usage:
+#   migrate-out                  # scan ~/code, write the archive to ~/Desktop
+#   migrate-out <out-dir>        # write the archive somewhere else
+#   CODE_ROOT=<dir> migrate-out  # scan another root
+#
+# Then upload the archive to your company Google Drive, and run migrate-in on
+# the new machine.
+
+set -euo pipefail
+
+ROOT="${CODE_ROOT:-$HOME/code}"
+ROOT="${ROOT%/}"
+OUT_DIR="${1:-$HOME/Desktop}"
+
+[[ -d "$ROOT" ]] || { echo "No such directory: $ROOT" >&2; exit 1; }
+[[ -d "$OUT_DIR" ]] || { echo "No such directory: $OUT_DIR" >&2; exit 1; }
+
+# --- scan -------------------------------------------------------------------
+
+candidates=() # relative paths
+labels=()
+
+while IFS= read -r gitdir; do
+  repo="$(dirname "$gitdir")"
+  rel="${repo#"$ROOT"/}"
+  if [[ -n "$(git -C "$repo" remote)" ]]; then
+    count="$(git -C "$repo" rev-list --count --branches --not --remotes 2>/dev/null || echo 0)"
+    note="unpushed commits: $count (has a remote, consider pushing instead)"
+  else
+    count="$(git -C "$repo" rev-list --count --branches 2>/dev/null || echo 0)"
+    note="no remote, commits: $count"
+    if [[ "$count" == 0 ]]; then
+      echo "note: $rel has no remote and no commits, so there is nothing to bundle" >&2
+    fi
+  fi
+  [[ "$count" -gt 0 ]] || continue
+  candidates+=("$rel")
+  labels+=("$note")
+done < <(find "$ROOT" -maxdepth 4 -name node_modules -prune -o -name .git -type d -print -prune | sort)
+
+if [[ ${#candidates[@]} -eq 0 ]]; then
+  echo "Nothing exists only on this machine under $ROOT."
+  exit 0
+fi
+
+echo "Repos with work that exists only on this machine:"
+for i in "${!candidates[@]}"; do
+  printf '%3d  %-40s %s\n' "$((i + 1))" "${candidates[$i]}" "${labels[$i]}"
+done
+echo
+printf 'Numbers to keep, separated by spaces (or "all"): '
+read -r answer
+
+picked=()
+if [[ "$answer" == "all" ]]; then
+  picked=("${candidates[@]}")
+else
+  for n in $answer; do
+    if [[ ! "$n" =~ ^[0-9]+$ ]] || ((n < 1 || n > ${#candidates[@]})); then
+      echo "Not a number from the list: $n" >&2
+      exit 1
+    fi
+    picked+=("${candidates[$((n - 1))]}")
+  done
+fi
+[[ ${#picked[@]} -gt 0 ]] || { echo "Nothing picked."; exit 0; }
+
+# --- refuse what a bundle would lose ---------------------------------------
+
+problems=0
+for rel in "${picked[@]}"; do
+  repo="$ROOT/$rel"
+  dirty="$(git -C "$repo" status --porcelain)"
+  stashes="$(git -C "$repo" stash list)"
+  if [[ -n "$dirty" ]]; then
+    echo "$rel has uncommitted changes. Commit or delete them:"
+    echo "$dirty" | sed 's/^/    /'
+    problems=1
+  fi
+  if [[ -n "$stashes" ]]; then
+    echo "$rel has stashes. Turn the ones you want into branches ('git stash branch <name> stash@{n}'), drop the rest:"
+    echo "$stashes" | sed 's/^/    /'
+    problems=1
+  fi
+done
+if [[ "$problems" == 1 ]]; then
+  echo
+  echo "Nothing was written. Fix the above and run migrate-out again."
+  exit 1
+fi
+
+# --- bundle -------------------------------------------------------------------
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+index="$work/index.tsv"
+: >"$index"
+
+for rel in "${picked[@]}"; do
+  repo="$ROOT/$rel"
+  file="${rel//\//__}.bundle"
+
+  # Only branches with commits no remote has. Branches fully on a remote are
+  # left out by git, with a warning we don't need.
+  git -C "$repo" bundle create -q "$work/$file" --branches --not --remotes 2>/dev/null
+  git -C "$repo" bundle verify -q "$work/$file" >/dev/null 2>&1 ||
+    { echo "Bundle of $rel failed to verify" >&2; exit 1; }
+
+  printf 'repo\t%s\t%s\n' "$rel" "$file" >>"$index"
+  if url="$(git -C "$repo" remote get-url origin 2>/dev/null)"; then
+    printf 'remote\t%s\t%s\n' "$rel" "$url" >>"$index"
+  fi
+  if head="$(git -C "$repo" symbolic-ref -q --short HEAD)"; then
+    printf 'head\t%s\t%s\n' "$rel" "$head" >>"$index"
+  fi
+  git bundle list-heads "$work/$file" | while read -r sha ref; do
+    printf 'branch\t%s\t%s\t%s\n' "$rel" "${ref#refs/heads/}" "$sha" >>"$index"
+  done
+  # Names only, files only: folders are tool-managed or generated, recreated by
+  # the tools themselves.
+  git -C "$repo" ls-files --others --ignored --exclude-standard --directory |
+    grep -v '/$' | grep -v '\(^\|/\)\.DS_Store$' |
+    while IFS= read -r name; do
+      printf 'ignored\t%s\t%s\n' "$rel" "$name" >>"$index"
+    done || true
+
+  echo "bundled $rel ($(git bundle list-heads "$work/$file" | wc -l | tr -d ' ') branches)"
+done
+
+archive="$OUT_DIR/migration-$(date +%F).tgz"
+tar czf "$archive" -C "$work" .
+
+echo
+echo "Wrote $archive"
+echo "Not encrypted. Upload it to your company Google Drive (My Drive, not shared),"
+echo "and test it here first:  migrate-in \"$archive\" \"\$(mktemp -d)\""

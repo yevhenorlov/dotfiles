@@ -42,3 +42,13 @@ cd ~/code/dotfiles
 ```
 
 6. Install missing dependencies until terminal stops yelling at you.
+
+## Moving to a new laptop
+
+Repos on GitHub are simply cloned again. For work that exists only on the old machine (repos without a remote, unpushed branches):
+
+1. On the old machine, run `./migrate-out`. Pick the repos to keep; it refuses until they have no uncommitted changes or stashes. It writes `~/Desktop/migration-<date>.tgz`.
+2. Test it there: `./migrate-in ~/Desktop/migration-<date>.tgz "$(mktemp -d)"`.
+3. Upload the archive to company Google Drive (My Drive, not shared). It is not encrypted, so never put secrets in git.
+4. On the new machine, clone this repo (step 4 above), download the archive, run `./migrate-in <archive>`, and recreate the files on the checklist it prints.
+5. Delete the archive from Drive.
