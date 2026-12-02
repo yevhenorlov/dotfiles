@@ -46,8 +46,8 @@ Compute all cutoffs with `date` and pass them as `after:YYYY-MM-DD` / ISO timest
 ## Identity — get this wrong and the brief is empty
 
 Read `identity.local.md` next to this file before the first call. It is gitignored (`*.local.md`),
-so personal and organisation values stay out of version control. Below, `SLACK_ID` and
-`GITHUB_LOGIN` stand for its values.
+so personal and organisation values stay out of version control. Below, `SLACK_ID`,
+`GITHUB_LOGIN` and `LINEAR_WORKSPACE` stand for its values.
 
 | key | used for |
 |---|---|
@@ -57,6 +57,7 @@ so personal and organisation values stay out of version control. Below, `SLACK_I
 | Repos | `owner/repo`, each marked `reviews` (all open PRs) or `own` (the user's PRs only) |
 | Local checkouts | where to read local branch names for seeding |
 | Bot senders | Slack senders and channels to drop from results |
+| Linear workspace | `LINEAR_WORKSPACE` — the slug in `linear.app/<slug>/…` issue links |
 
 If the file is missing, ask for the values and print the file for the user to save — the skill
 itself writes nothing. Never guess a value: a wrong ID returns an empty brief that looks like a
@@ -226,8 +227,8 @@ check that found nothing.
 **Keep the coverage line when it applies.** A skipped calendar or a DM search that stopped at
 Tuesday changes what "0 promises open" means. Say which source and how far back it reached.
 
-**Every issue ID is a link**, so it can be clicked in the terminal: write `LEN-270` as
-`[LEN-270](https://linear.app/trengo/issue/LEN-270)` every time it appears, never inside a code
+**Every issue ID is a link**, so it can be clicked in the terminal: write `TEAM-123` as
+`[TEAM-123](https://linear.app/LINEAR_WORKSPACE/issue/TEAM-123)` every time it appears, never inside a code
 block, where links don't render. Linear opens the issue from that URL without the title part. The
 template above shows plain IDs only to stay readable.
 
