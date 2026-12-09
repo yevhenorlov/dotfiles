@@ -14,7 +14,8 @@ zstyle ':omz:alpha:lib:git' async-prompt no
 source $ZSH/oh-my-zsh.sh
 source $HOME/.zshrc_modules/aliases.sh
 source $HOME/.zshrc_modules/settings.sh
-source $HOME/.zshrc_modules/tmux.sh
+# tmux auto-start disabled while testing Rex
+# source $HOME/.zshrc_modules/tmux.sh
 
 
 eval "$(fnm env --use-on-cd --shell zsh)"
