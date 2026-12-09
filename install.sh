@@ -104,6 +104,9 @@ brew install tmux fzf
 # GitHub CLI (Claude skills and global CLAUDE.md rely on it; run `gh auth login` once)
 brew install gh
 
+# git pager for diff and show (.gitconfig); brew, not npm, so it survives fnm switching Node versions
+brew install diff-so-fancy
+
 # tmux plugin manager (.tmux.conf runs it), then install the plugins it lists
 TpmPath="$HOME/.tmux/plugins/tpm"
 if [[ ! -d "$TpmPath" ]]; then
