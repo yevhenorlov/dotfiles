@@ -55,10 +55,6 @@ alias rzsh='. ~/.zshrc'
 # editing init.vim
 alias evim='vim ~/.config/nvim/init.vim'
 
-# tmux.conf
-alias etmux='vim ~/.tmux.conf'
-alias trw='tmux rotate-window \; select-pane -t :.+'
-
 # work
 # GlobalProtect
 alias gpoff="launchctl unload /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*"
@@ -66,6 +62,3 @@ alias gpon="launchctl load /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*"
 alias cdcn="cdd ~/code/cn"
 alias cdjss="cdd ~/code/cn/jss-frontend"
 alias cdwww="cdd ~/code/cn/www-frontend"
-
-# Where should I put you?
-bindkey -s ^F "tmux-sessionizer\n"

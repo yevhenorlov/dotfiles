@@ -6,9 +6,6 @@ nnoremap("<Leader>L", function()
 	vim.cmd.LspRestart()
 end)
 
--- call tmux-sessionizer
-nnoremap("<C-f>", "<cmd>silent !tmux neww tmux-sessionizer<CR>")
-
 -- navigate diagnostics
 nnoremap("]d", function() vim.diagnostic.jump({ count = 1, float = true }) end)
 nnoremap("[d", function() vim.diagnostic.jump({ count = -1, float = true }) end)

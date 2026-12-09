@@ -49,11 +49,6 @@ ln -sfn "$DotfilesPath/nvim/colors/" "$ConfigPath/nvim/colors"
 ln -sfn "$DotfilesPath/nvim/lua/" "$ConfigPath/nvim/lua"
 ln -sfn "$DotfilesPath/nvim/init.lua" "$ConfigPath/nvim/init.lua"
 
-# tmux
-ln -sfn "$DotfilesPath/.tmux.conf" "$HOME/.tmux.conf"
-ln -sfn "$DotfilesPath/tmux-sessionizer" "/opt/homebrew/bin/tmux-sessionizer"
-ln -sfn "$DotfilesPath/tmux-cht.sh" "/opt/homebrew/bin/tmux-cht.sh"
-
 # karabiner — link the whole directory: Karabiner saves by replacing
 # karabiner.json, which breaks a file-level symlink
 KarabinerPath="$ConfigPath/karabiner"
@@ -107,19 +102,11 @@ brew install ripgrep
 # zsh: direnv oh-my-zsh plugin + syntax highlighting sourced at the end of .zshrc
 brew install direnv zsh-syntax-highlighting
 
-# tmux + fzf (tmux-sessionizer and tmux-cht.sh pick with fzf)
-brew install tmux fzf
+# fzf (zsh/.zshrc_modules/fzf.sh)
+brew install fzf
 
 # GitHub CLI (Claude skills and global CLAUDE.md rely on it; run `gh auth login` once)
 brew install gh
 
 # git pager for diff and show (.gitconfig); brew, not npm, so it survives fnm switching Node versions
 brew install diff-so-fancy
-
-# tmux plugin manager (.tmux.conf runs it), then install the plugins it lists
-TpmPath="$HOME/.tmux/plugins/tpm"
-if [[ ! -d "$TpmPath" ]]; then
-  git clone https://github.com/tmux-plugins/tpm "$TpmPath"
-fi
-tmux start-server \; source-file "$HOME/.tmux.conf"
-"$TpmPath/bin/install_plugins"

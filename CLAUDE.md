@@ -16,7 +16,7 @@ This is a personal dotfiles repository containing configuration files and setup 
   - `.zshrc`: Sources environment variables and modular configuration files
   - `themes/`: Custom zsh theme (lambda_minimal)
 - **karabiner/**: Keyboard remapping configuration (Caps Lock to Hyper key or Escape)
-- **tmux utilities**: Session management and cheat sheet scripts
+- **rex/**: Rex terminal config (`init.lua`, linked to `~/.config/rex`), including the Ctrl+F project sessionizer action
 
 ### Configuration Loading Pattern
 
