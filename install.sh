@@ -64,6 +64,15 @@ if [[ -e "$KarabinerPath" && ! -L "$KarabinerPath" ]]; then
 fi
 ln -sfn "$DotfilesPath/karabiner" "$KarabinerPath"
 
+# rex — link the whole directory so init.lua can require files beside it
+RexPath="$ConfigPath/rex"
+if [[ -e "$RexPath" && ! -L "$RexPath" ]]; then
+  RexBackup="$RexPath.bak.$(date +%Y%m%d%H%M%S)"
+  echo "Backing up existing $RexPath to $RexBackup"
+  mv "$RexPath" "$RexBackup"
+fi
+ln -sfn "$DotfilesPath/rex" "$RexPath"
+
 # claude
 if command -v claude &>/dev/null; then
   SkillsPath="$HOME/.claude/skills"
