@@ -187,8 +187,9 @@ timestamp. Promise completion then applies to it like any other.
 a review in calls 1–2, a later message from the user in that thread or in a channel, or an
 acknowledgement in call 3 ("thanks for the approvals"). A scheduling promise ("I'll schedule
 something", "let's find a slot") is completed by an event in call 9 that the user organised,
-created after the promise, with the people from that conversation among its attendees. Suppress
-it if found. An unverified promise tracker nags about finished work, twice, and then gets ignored.
+created after the promise, with the people from that conversation among its attendees. A self-DM
+note counts as complete if it carries a reaction from `SLACK_ID` — one `slack_get_reactions` per
+note, located the same way as under **A reaction is a reply**. Suppress it if found. An unverified promise tracker nags about finished work, twice, and then gets ignored.
 
 **Waiting on them, not you.** "Will look into it" in reply to the user's own ask is not an action
 item. It belongs in the overflow line, not the list.
