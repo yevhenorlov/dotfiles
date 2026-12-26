@@ -8,7 +8,7 @@
 
 1. Terminal - [Ghostty](https://ghostty.org/)
 1. Shell - [oh-my-zsh](https://ohmyz.sh/)
-1. Code editor - [neovim](https://github.com/neovim/neovim/) with a [Blood](nvim/colors/blood.lua) dark theme and [rose-pine](https://github.com/rose-pine/neovim) dawn for light
+1. Code editor - [neovim](https://github.com/neovim/neovim/) with a [Blood](nvim/colors/blood.lua) theme, dark and light
 1. Font - [Berkeley Mono](https://berkeleygraphics.com/typefaces/berkeley-mono/)
 1. Keyboard remapper - [Karabiner](https://karabiner-elements.pqrs.org/docs/getting-started/installation/)
 1. Tile manager - [Rectangle](https://rectangleapp.com/)
@@ -41,8 +41,8 @@ cd ~/code/dotfiles
 ./install.sh
 ```
 
-6. import the Blood theme into Rex: in Settings > Theme, click Import and choose `~/code/dotfiles/rex/themes/Blood`. This also selects it.
+6. import the Blood themes into Rex: in Settings > Theme, click Import and choose `~/code/dotfiles/rex/themes/Blood`, then do the same with `Blood Light`. Importing also selects the theme.
 
-Rex keeps its own copy, so import again after editing the file.
+Rex keeps its own copies, so import again after editing a file.
 
 7. Install missing dependencies until terminal stops yelling at you.

@@ -1,4 +1,5 @@
 require("yvhn.settings")
+require("yvhn.theme")
 require("yvhn.persist")
 require("yvhn.commands")
 require("yvhn.remaps")
