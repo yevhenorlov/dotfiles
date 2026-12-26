@@ -47,7 +47,7 @@ vim.opt.number = true
 vim.opt.relativenumber = false
 
 -- fugitive split diffs only vertically
-vim.opt.diffopt = "vertical"
+vim.opt.diffopt:append("vertical")
 
 -- diagnostics
 vim.diagnostic.config({
