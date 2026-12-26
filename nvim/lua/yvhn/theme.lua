@@ -68,9 +68,20 @@ require("rose-pine").setup({
 	end,
 })
 
-vim.g.yvhn_colorscheme = "rose-pine"
+-- blood (nvim/colors/blood.lua) is dark only, so light uses rose-pine, which picks dawn there
+local function apply_theme()
+	vim.cmd.colorscheme(vim.o.background == "dark" and "blood" or "rose-pine")
+end
 
-vim.cmd("colorscheme " .. vim.g.yvhn_colorscheme)
+apply_theme()
+
+-- Neovim sets 'background' from the terminal, and :ToggleTheme sets it by hand
+vim.api.nvim_create_autocmd("OptionSet", {
+	group = vim.api.nvim_create_augroup("yvhn_theme", { clear = true }),
+	pattern = "background",
+	nested = true, -- let ColorScheme autocommands run
+	callback = apply_theme,
+})
 
 vim.api.nvim_create_user_command("ToggleTheme", function()
 	local current_bg = vim.o.background
