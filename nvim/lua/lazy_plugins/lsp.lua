@@ -138,7 +138,8 @@ return {
 			vim.list_extend(ensure_installed, servers_to_install)
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
-			require("mason-lspconfig").setup()
+			-- Otherwise Mason starts every server it has installed, even ones missing from `servers`
+			require("mason-lspconfig").setup({ automatic_enable = false })
 
 			for name, config in pairs(servers) do
 				if config == true then
