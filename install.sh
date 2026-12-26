@@ -78,8 +78,15 @@ if command -v claude &>/dev/null; then
     exit 1
   fi
   ln -sfn "$DotfilesPath/claude/skills" "$SkillsPath"
+
+  # Links ~/.claude/themes/blood.json to the theme that matches macOS
+  "$DotfilesPath/claude/blood-sync.sh"
+  echo "For the Blood theme, set these in ~/.claude/settings.json:"
+  echo "  \"theme\": \"custom:blood\""
+  echo "  \"statusLine\": add \"refreshInterval\": 2, and start \"command\" with"
+  echo "    ~/code/dotfiles/claude/blood-sync.sh;"
 else
-  echo "Claude not installed. Skipping \`skills\` symlink..."
+  echo "Claude not installed. Skipping \`skills\` and theme symlinks..."
 fi
 
 # node version manager + a default Node (mason.nvim needs npm for most LSPs)

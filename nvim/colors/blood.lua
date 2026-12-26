@@ -1,7 +1,7 @@
 -- Dark and light theme based on the code samples on https://blood-lang.org
 -- The site has no light mode, so the light palette is our own, on warm paper.
--- The terminal halves are rex/themes/Blood and "rex/themes/Blood Light": keep the shared colors in
--- sync.
+-- The terminal halves are rex/themes/Blood and "rex/themes/Blood Light", and the Claude Code themes
+-- are claude/themes/blood-{dark,light}.json: keep the shared colors in sync.
 --
 -- Code uses only red, stone, gold, the text colors and the greys. Green, blue and magenta are for
 -- diffs, git and diagnostics.
