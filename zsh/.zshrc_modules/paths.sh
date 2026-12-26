@@ -8,5 +8,8 @@ export GOROOT=/opt/homebrew/opt/go/libexec
 export PATH="$PATH:$GOPATH/bin"
 export PATH="$PATH:$GOROOT/bin"
 
+# Blood lang
+export PATH="$HOME/.blood/bin:$PATH"
+
 # Path to your oh-my-zsh installation.
 export ZSH=$HOME/.oh-my-zsh
