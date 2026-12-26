@@ -14,7 +14,7 @@
 -- FILES_COMMIT = 64a65211be039dd8d27e445c0431245c74540f3c
 local PARSER_COMMIT = "53868306130cb4039580b2d12bf9d57684f93ab8"
 
--- On a new machine, run `:TSInstall blood` once.
+-- yvhn/treesitter.lua installs the parser if it is missing.
 -- On Apple Silicon this needs an arm64 `tree-sitter` CLI: an Intel one builds a parser that
 -- nvim can't load, and highlighting silently stays off. Check: `file -L $(which tree-sitter)`
 
@@ -25,7 +25,8 @@ return {
 	dir = nvim_dotfiles .. "/blood",
 	name = "blood.nvim",
 	lazy = false,
-	config = function()
+	-- `init`, not `config`: this must run before nvim-treesitter loads, or it skips Blood as unknown
+	init = function()
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "TSUpdate",
 			callback = function()
@@ -37,7 +38,8 @@ return {
 				}
 			end,
 		})
-
+	end,
+	config = function()
 		-- Not in lsp.lua, because Mason would try to install every server listed there
 		if vim.fn.executable("blood") == 1 then
 			vim.lsp.config("blood", {

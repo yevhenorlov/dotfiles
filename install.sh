@@ -99,6 +99,9 @@ npm install -g prettier tldr typescript @vue/language-server
 # for faster search from Telescope.nvim
 brew install ripgrep
 
+# builds the Neovim parsers listed in nvim/lua/yvhn/treesitter.lua
+brew install tree-sitter-cli
+
 # zsh: direnv oh-my-zsh plugin + syntax highlighting sourced at the end of .zshrc
 brew install direnv zsh-syntax-highlighting
 
