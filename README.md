@@ -59,7 +59,7 @@ After changing or pulling shared settings:
 
 It backs up the machine's settings first. Settings and permissions removed from the shared file have to be removed from each machine by hand.
 
-Commit shared changes to `main`. The work machine uses the `work` branch, so merge `main` into `work` and push it before pulling there.
+Commit shared changes to `main`. The work machine uses the `work` branch, so rebase `work` onto `main` and push it with `git push --force-with-lease`. Then run `git pull --rebase` there: a plain pull would bring the old commits back.
 
 ### Moving a machine off the old setup
 
