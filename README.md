@@ -59,13 +59,21 @@ After changing or pulling shared settings:
 
 It backs up the machine's settings first. Settings and permissions removed from the shared file have to be removed from each machine by hand.
 
+Commit shared changes to `main`. The work machine uses the `work` branch, so merge `main` into `work` and push it before pulling there.
+
 ### Moving a machine off the old setup
 
 Only needed once, on machines set up before `sync-settings.sh` existed:
 
-1. Pull. If git refuses because `claude/settings.json` has local changes, those are that machine's own settings: copy the file somewhere, run `git restore claude/settings.json` and pull again.
-2. `brew install jq`
-3. `~/code/dotfiles/claude/sync-settings.sh`
-4. If you copied the file in step 1, add any missing local settings back to `~/.claude/settings.json`.
+1. Before pulling, make sure the machine's settings are a real file, not a link into this repo. This keeps its local settings and permissions:
+
+   ```sh
+   cp ~/.claude/settings.json ~/.claude/settings.json.real
+   mv -f ~/.claude/settings.json.real ~/.claude/settings.json
+   ```
+
+2. Pull the machine's branch (`work` on the work machine). If git refuses because `claude/settings.json` has local changes, run `git restore claude/settings.json` and pull again: step 1 already saved them if the file was linked. If it wasn't, check `git diff claude/settings.json` first.
+3. `brew install jq`
+4. `~/code/dotfiles/claude/sync-settings.sh`
 5. Turn off `swift-lsp` in `/plugin`.
 6. `rm ~/.claude/statusline-command.sh`
