@@ -17,7 +17,10 @@ This is a personal dotfiles repository containing configuration files and setup 
   - `themes/`: Custom zsh theme (lambda_minimal)
 - **karabiner/**: Keyboard remapping configuration (Caps Lock to Hyper key or Escape)
 - **rex/**: Rex terminal config (`init.lua`, linked to `~/.config/rex`), including the Ctrl+F project sessionizer action
-- **claude/**: Claude Code skills (linked to `~/.claude/skills`) and the Blood themes
+- **claude/**: Claude Code skills (linked to `~/.claude/skills`), the Blood themes, shared settings and the status line
+  - `settings.json`: Settings shared between machines. Leave out anything specific to one machine, such as the model
+  - `sync-settings.sh`: Merges `settings.json` into `~/.claude/settings.json`, which is not a symlink. Run it after changing or pulling shared settings
+  - `statusline.sh`: The status line, styled like the zsh prompt. Runs straight from the repo
   - `blood-sync.sh`: Points `~/.claude/themes/blood.json` at the dark or light theme to match macOS. The status line setting runs it, so open sessions switch too
 
 ### Configuration Loading Pattern

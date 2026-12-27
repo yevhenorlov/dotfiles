@@ -3,39 +3,10 @@
     "commit": "",
     "pr": ""
   },
-  "permissions": {
-    "allow": [
-      "Read",
-      "Bash(ls *)",
-      "Bash(find *)",
-      "Bash(grep *)",
-      "Bash(cat *)",
-      "Bash(head *)",
-      "Bash(tail *)",
-      "Bash(wc *)",
-      "Bash(echo *)",
-      "Bash(pwd)",
-      "Bash(which *)",
-      "Bash(type *)",
-      "Bash(git status)",
-      "Bash(git status *)",
-      "Bash(git log *)",
-      "Bash(git diff *)",
-      "Bash(git show *)",
-      "Bash(git branch *)",
-      "Bash(git remote *)",
-      "Bash(git stash list *)",
-      "Bash(git ls-files *)",
-      "Bash(git blame *)",
-      "Bash(npm list *)",
-      "Bash(npm run *)",
-      "Bash(node *)",
-      "Bash(jq *)",
-      "Bash(rg *)",
-      "WebSearch"
-    ]
-  },
-  "model": "opus",
+  "alwaysThinkingEnabled": true,
+  "tui": "fullscreen",
+  "theme": "custom:blood",
+  "editorMode": "vim",
   "hooks": {
     "Notification": [
       {
@@ -62,18 +33,42 @@
       }
     ]
   },
-  "statusLine": {
-    "type": "command",
-    "command": "bash /Users/y.orlov/.claude/statusline-command.sh"
-  },
   "enabledPlugins": {
     "gopls-lsp@claude-plugins-official": true,
-    "lua-lsp@claude-plugins-official": true,
-    "swift-lsp@claude-plugins-official": true
+    "lua-lsp@claude-plugins-official": true
   },
-  "alwaysThinkingEnabled": true,
-  "effortLevel": "high",
-  "tui": "fullscreen",
-  "theme": "auto",
-  "editorMode": "vim"
+  "permissions": {
+    "allow": [
+      "Read",
+      "Bash(ls *)",
+      "Bash(grep *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(echo *)",
+      "Bash(pwd)",
+      "Bash(which *)",
+      "Bash(type *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git remote *)",
+      "Bash(git stash list *)",
+      "Bash(git ls-files *)",
+      "Bash(git blame *)",
+      "Bash(npm list *)",
+      "Bash(jq *)",
+      "Bash(rg *)",
+      "WebSearch"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/code/dotfiles/claude/blood-sync.sh; ~/code/dotfiles/claude/statusline.sh",
+    "refreshInterval": 5
+  }
 }

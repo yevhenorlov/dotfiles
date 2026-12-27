@@ -81,12 +81,12 @@ if command -v claude &>/dev/null; then
 
   # Links ~/.claude/themes/blood.json to the theme that matches macOS
   "$DotfilesPath/claude/blood-sync.sh"
-  echo "For the Blood theme, set these in ~/.claude/settings.json:"
-  echo "  \"theme\": \"custom:blood\""
-  echo "  \"statusLine\": add \"refreshInterval\": 2, and start \"command\" with"
-  echo "    ~/code/dotfiles/claude/blood-sync.sh;"
+
+  # Merges claude/settings.json into ~/.claude/settings.json (needs jq, as does the status line)
+  brew install jq
+  "$DotfilesPath/claude/sync-settings.sh"
 else
-  echo "Claude not installed. Skipping \`skills\` and theme symlinks..."
+  echo "Claude not installed. Skipping skills, theme and settings..."
 fi
 
 # node version manager + a default Node (mason.nvim needs npm for most LSPs)
