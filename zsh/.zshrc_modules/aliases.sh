@@ -43,8 +43,7 @@ alias ding="~/code/ding/ding -m 'Work complete! 👷' -f $HOME/code/ding/assets/
 
 alias nuke_modules="find . -name node_modules -type d -prune -exec trash {} +"
 
-# time, weather and the moon
-alias time='date +"%T"'
+# weather and the moon
 alias weather='curl -4 "http://wttr.in/Uithoorn?T"'
 alias moon='curl -4 "http://wttr.in/Moon?T"'
 
